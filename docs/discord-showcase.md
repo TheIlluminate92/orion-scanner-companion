@@ -12,3 +12,5 @@ ORION
 ~~~
 
 The example contains no wave arrival times. The formatter marks those times as unknown. The companion bot is tracked and tested separately from this extension. The full data flow is documented for Origin review, including visibility of the initial paste, the private preview, the published card, optional moderation, and the subscriber mention.
+
+For a researched mission, the extension may include `arrivalGameTime` and `shipCount` on an observed wave. The companion formatter labels these literal times as game time. An export can contain some numbered waves with details and others with their schedule still unknown.
