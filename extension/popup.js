@@ -9,12 +9,15 @@ const output = document.getElementById('export');
 const status = document.getElementById('status');
 const preview = document.getElementById('preview');
 const summary = document.getElementById('summary');
+const discordMessageLimit = 2000;
 let missions = [];
 
 function showMission() {
   const selected = missions[Number(select.value)];
-  copy.disabled = !selected?.payload;
-  output.value = selected?.payload ? 'ORION\n' + JSON.stringify(selected.payload, null, 2) : '';
+  const payload = selected?.payload;
+  const formatted = payload ? 'ORION\n' + JSON.stringify(payload, null, 2) : '';
+  output.value = formatted.length > discordMessageLimit ? 'ORION\n' + JSON.stringify(payload) : formatted;
+  copy.disabled = !payload;
   summary.textContent = selected?.detail ?? '';
 }
 
@@ -67,7 +70,9 @@ copy.addEventListener('click', async () => {
   if (!selected?.payload) return;
   try {
     await navigator.clipboard.writeText(output.value);
-    status.textContent = 'Copied. Paste it into Discord when you are ready to share.';
+    status.textContent = output.value.length > discordMessageLimit
+      ? 'Copied. This export exceeds the standard Discord message limit.'
+      : 'Copied. Paste it into Discord when you are ready to share.';
   } catch {
     output.select();
     status.textContent = 'Clipboard access was unavailable. Copy the selected text manually.';

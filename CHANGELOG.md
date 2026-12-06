@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 · December 5, 2026
+
+Added exports from manually expanded researched mission cards. Reads visible incoming and upcoming wave arrival times and total ships. Preserves the game clock as shown and retains placeholders for unobserved waves.
+
 ## 0.1.2 · December 5, 2026
 
 Preserves visible possible rewards identified by a resource icon. Uses the game's label to identify the icon and reads the displayed quantity, preserving approximate values. Hidden amounts and unknown labels stay outside the export.

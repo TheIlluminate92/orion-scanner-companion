@@ -77,6 +77,80 @@ test('visible icon-labelled rewards keep their amount and exclude hidden quantit
   assert.deepEqual(entry.payload.mission.rewards, { metal: 12345000, approximate: true });
 });
 
+
+function captureResearched({ expanded = true, conflictingTarget = false } = {}) {
+  const fields = selector => {
+    if (selector === '.missionNameText') return fixtureElement('Training Convoy');
+    if (selector === '.missionLevel') return fixtureElement('Level 400');
+    if (selector === '.missionRouteLabels') return fixtureElement('Training Convoy [9:999:15]\nWave: 2 / 4');
+    if (selector.includes('.titleTypeIcon')) return fixtureElement('PvE');
+    if (selector === ':scope > .anomalyMissionDetails') return details;
+    return null;
+  };
+  const headerCells = ['Arrival', 'Arrival\nTime', 'Mission', 'NPC', 'Coordinates', 'Ships', 'Fleet', 'Sim'];
+  const row = (number, time, count, { hiddenTime = false, target = '[9:999:15]' } = {}) => ({
+    ...fixtureElement(''),
+    querySelectorAll: () => ['unneeded countdown', time, '', 'Wave ' + number, target, count, '', '']
+      .map((value, index) => fixtureElement(value, !(index === 1 && hiddenTime))),
+  });
+  const section = (name, rows) => ({
+    ...fixtureElement(name),
+    nextElementSibling: {
+      ...fixtureElement(''),
+      matches: selector => selector === '.missionDetailsTable',
+      querySelectorAll: selector => selector.includes('.header >')
+        ? headerCells.map(value => fixtureElement(value)) : rows,
+    },
+  });
+  const details = {
+    ...fixtureElement('', expanded),
+    querySelector: selector => selector === '.rewardCostsValue' ? fixtureElement('1.5M') : null,
+    querySelectorAll: selector => selector === ':scope > .missionDetailsSectionTitle' ? [
+      section('Incoming Wave', [row(2, '23:59:58', '27,000')]),
+      section('Upcoming Waves', [
+        row(3, '00:00:12', '45', conflictingTarget ? { target: '[8:999:15]' } : {}),
+        row(4, '19:50:20', '2', { hiddenTime: true }),
+      ]),
+      section('Other fleets', [row(1, '01:02:03', '88')]),
+    ] : [rewardLine('Crystal', '≈1,234,567')],
+  };
+  const card = { ...fixtureElement('', expanded), querySelector: fields };
+  return JSON.parse(JSON.stringify(source.runInNewContext({
+    URL,
+    document: {
+      querySelector: () => null,
+      querySelectorAll: selector => selector === '#orioncomponent .anomalyMission.expanded' ? [card] : [],
+    },
+    window: {
+      location: { href: official + '&tab=missions' },
+      getComputedStyle: () => ({ visibility: 'visible', display: 'block' }),
+    },
+  })));
+}
+
+test('researched missions export displayed game-clock times and ship totals through midnight', () => {
+  const [entry] = captureResearched().missions;
+  assert.deepEqual(entry.payload, {
+    mission: {
+      name: 'Training Convoy', coordinates: '9:999:15', level: 400, mode: 'PVE',
+      claimCostLithium: 1500000, claimCostApproximate: true,
+      rewards: { crystal: 1234567, approximate: true },
+    },
+    waves: [
+      { wave: 1 },
+      { wave: 2, arrivalGameTime: '23:59:58', shipCount: 27000 },
+      { wave: 3, arrivalGameTime: '00:00:12', shipCount: 45 },
+      { wave: 4, shipCount: 2 },
+    ],
+  });
+});
+
+test('researched export ignores collapsed cards and blocks inconsistent target evidence', () => {
+  assert.deepEqual(captureResearched({ expanded: false }).missions, []);
+  const [entry] = captureResearched({ conflictingTarget: true }).missions;
+  assert.equal(entry.payload, undefined);
+});
+
 for (const namespace of ['chrome', 'browser']) {
   test(namespace + ' popup previews the selected mission before writing the clipboard', async () => {
     const fields = new Map();
@@ -91,12 +165,13 @@ for (const namespace of ['chrome', 'browser']) {
       return fields.get(id);
     };
     let clipboard;
+    let selectedResults = capture();
     const api = {
       tabs: { query: async () => [{ id: 17, url: official }] },
       scripting: { executeScript: async ({ files, target }) => {
         assert.deepEqual([...files], ['read-visible.js']);
         assert.equal(target.tabId, 17);
-        return [{ result: capture() }];
+        return [{ result: selectedResults }];
       } },
     };
     runInNewContext(read('popup.js'), {
@@ -111,5 +186,20 @@ for (const namespace of ['chrome', 'browser']) {
     await element('copy').listeners.get('click')();
     assert.match(clipboard, /^ORION\n/);
     assert.equal(JSON.parse(clipboard.slice(6)).mission.name, 'Training Convoy');
+
+    const largePayload = {
+      mission: {
+        name: 'F'.repeat(90), coordinates: '123:1234:123', level: 900, mode: 'PVP',
+        claimCostLithium: 1000000000, claimCostApproximate: true,
+        rewards: { metal: 150000000, crystal: 250000000, approximate: true },
+      },
+      waves: Array.from({ length: 20 }, (_, i) => ({ wave: i + 1, arrivalGameTime: '05:48:42', shipCount: 200000 })),
+    };
+    assert.ok(JSON.stringify(largePayload, null, 2).length > 2000);
+    selectedResults = { missions: [{ label: 'Full card fixture', payload: largePayload }] };
+    await element('read').listeners.get('click')();
+    await element('copy').listeners.get('click')();
+    assert.ok(clipboard.length <= 2000);
+    assert.deepEqual(JSON.parse(clipboard.slice(6)), largePayload);
   });
 }
