@@ -50,8 +50,10 @@
     for (const line of card.querySelectorAll('.scannerResultRewardsList .rewardLine')) {
       const name = line.querySelector('.rewardName');
       const displayed = line.querySelector('.rewardAmount');
-      if (!visible(line) || !name || !displayed || !visible(name) || !visible(displayed)) continue;
-      const reward = rewardKeys.get(name.innerText.trim().toLowerCase());
+      if (!visible(line) || !name || !displayed || !visible(displayed)) continue;
+      // The game can display a resource icon and keep its semantic name off-screen.
+      // Use the allowlisted name to identify the icon, with quantity from visible text.
+      const reward = rewardKeys.get(name.textContent.trim().toLowerCase());
       const quantity = amount(displayed.innerText);
       if (!reward || !Number.isSafeInteger(quantity) || quantity <= 0) continue;
       const total = (rewards[reward] ?? 0) + quantity;

@@ -13,13 +13,22 @@ const fixtureElement = (text, visible = true) => ({
   closest: () => null,
 });
 
-function capture({ page = official, hidden = false, waves = '3' } = {}) {
+function rewardLine(name, amount, { hiddenRow = false, hiddenAmount = false } = {}) {
+  return {
+    ...fixtureElement('', !hiddenRow),
+    querySelector: selector => selector === '.rewardName'
+      ? fixtureElement(name, false)
+      : fixtureElement(amount, !hiddenAmount),
+  };
+}
+
+function capture({ page = official, hidden = false, waves = '3', rewards = [] } = {}) {
   const card = {
     ...fixtureElement('', !hidden),
     querySelector: selector => selector === '.scannerResultName' ? fixtureElement('Training Convoy') : null,
     querySelectorAll: selector => selector.includes('scannerResultRow')
       ? ['400', '[9:999:15]', '5h', waves].map(value => fixtureElement(value))
-      : [],
+      : rewards,
   };
   return JSON.parse(JSON.stringify(source.runInNewContext({
     URL,
@@ -54,6 +63,18 @@ test('only visible supported result cards on the official Orion route are offere
     mission: { name: 'Training Convoy', coordinates: '9:999:15', level: 400 },
     waves: [{ wave: 1 }, { wave: 2 }, { wave: 3 }],
   });
+});
+
+test('visible icon-labelled rewards keep their amount and exclude hidden quantities', () => {
+  const [entry] = capture({
+    rewards: [
+      rewardLine('Metal', '≈12,345,000'),
+      rewardLine('Crystal', '900', { hiddenAmount: true }),
+      rewardLine('Deuterium', '35,000', { hiddenRow: true }),
+      rewardLine('Account balance', '99M'),
+    ],
+  }).missions;
+  assert.deepEqual(entry.payload.mission.rewards, { metal: 12345000, approximate: true });
 });
 
 for (const namespace of ['chrome', 'browser']) {
