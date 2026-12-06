@@ -14,6 +14,8 @@ The 0.1.2 retest passed on Singularity in the same isolated Brave profile. The u
 
 Ordinary-member Discord acceptance and live Watcher history behavior remain open. Browser-store publication and Origin submission are pending.
 
-On Singularity, an expanded researched delivery card visibly exposed the Incoming Wave and Upcoming Waves sections, each with an Arrival Time cell and a Ships column. DevTools showed the time as an undated clock string. The 0.1.3 fixtures exercise the observed structure, midnight across two visible labels, hidden timing, missing waves, conflicting targets and unchanged Scanner behavior. The installed 0.1.3 export requires a follow-up PTS readback.
+On Singularity, an expanded researched delivery card visibly exposed the Incoming Wave and Upcoming Waves sections, each with an Arrival Time cell and a Ships column. DevTools showed the time as an undated clock string. The 0.1.3 fixtures exercise the observed structure, midnight across two visible labels, hidden timing, missing waves, conflicting targets and unchanged Scanner behavior.
+
+The installed 0.1.3 retest passed in the isolated Brave profile. The user-copied export matched the expanded two-wave delivery card's incoming and upcoming game-clock times and ship totals. The exact updated Discord formatter accepted that export offline, preserved approximate reward and claim-cost values, marked fleet composition unknown, and generated a minute-precision thread title labeled game time. Live Discord delivery was outside this check.
 
 Review the [PTS test sequence](origin-review.md) for the remaining checks. Keep real player coordinates and private Discord binding evidence out of public test records.
