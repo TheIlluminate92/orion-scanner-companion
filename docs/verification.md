@@ -10,6 +10,8 @@ Isolated installed-extension tests in Chrome 158.0.8127.108 and Brave 158.1.100.
 
 The 0.1.1 candidate loaded in a clean Brave profile on Singularity PTS. User-observed read and clipboard checks identified five existing result cards. The selected export matched the displayed mission, target, level, PvP mode, wave count and approximate claim cost. It omitted the visible Metal reward. Issue #4 and the 0.1.2 regression fixture cover icon-labelled rewards and exclusion of hidden rows and quantities.
 
-The 0.1.2 reward retest on PTS and ordinary-member Discord acceptance remain open. Browser-store publication and Origin submission are pending.
+The 0.1.2 retest passed on Singularity in the same isolated Brave profile. The user-copied export matched the previously omitted visible Metal reward and preserved both the reward and claim cost as approximate. The exact Discord formatter accepted that export offline and displayed both quantities. The wave number was present and its arrival time remained unknown.
+
+Ordinary-member Discord acceptance and live Watcher history behavior remain open. Browser-store publication and Origin submission are pending.
 
 Review the [PTS test sequence](origin-review.md) for the remaining checks. Keep real player coordinates and private Discord binding evidence out of public test records.
