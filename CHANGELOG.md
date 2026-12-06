@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.2 · December 5, 2026
+
+Preserves visible possible rewards identified by a resource icon. Uses the game's label to identify the icon and reads the displayed quantity, preserving approximate values. Hidden amounts and unknown labels stay outside the export.
+
 ## 0.1.1 · December 5, 2026
 
 Added support for Firefox's WebExtensions API namespace and Gecko manifest settings while preserving Chromium support. The Watcher now skips hidden result cards before ranking or recording them. Verified both browser namespace paths in a scripted fixture.
